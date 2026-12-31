@@ -1,0 +1,91 @@
+html {
+    --page-fade-duration: 0.35s;
+}
+
+/* Keep an opaque page behind the transition, including on mobile. */
+html::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 2147483647;
+    background-color: inherit;
+    opacity: 1;
+    pointer-events: auto;
+    transition: opacity var(--page-fade-duration) ease-in-out;
+}
+
+html.fade-in::before {
+    opacity: 0;
+    pointer-events: none;
+}
+
+html.fade-out::before {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+html.fade-out {
+    cursor: progress;
+}
+
+html.prepare-page-cover::before {
+    transition: none;
+}
+
+html.gesture-navigation::before {
+    transition: none;
+    opacity: 0;
+    pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html::before {
+        transition: none;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    @view-transition {
+        navigation: auto;
+    }
+
+    html.external-entry.fade-in:not(.gesture-navigation)::before {
+        transition-duration: 0.5s;
+    }
+}
+
+/* The document snapshots animate the cover when entering or leaving the CV. */
+html.cv-document-navigation::before {
+    opacity: 0;
+    pointer-events: none;
+    transition: none;
+}
+
+html.cv-document-navigation::view-transition {
+    background-color: inherit;
+    pointer-events: auto;
+}
+
+html.cv-document-navigation::view-transition-group(root) {
+    animation-duration: calc(2 * var(--page-fade-duration));
+}
+
+html.cv-document-navigation::view-transition-old(root) {
+    animation: fade-document-out var(--page-fade-duration) ease-in-out both;
+    mix-blend-mode: normal;
+}
+
+html.cv-document-navigation::view-transition-new(root) {
+    animation: fade-document-in var(--page-fade-duration) ease-in-out var(--page-fade-duration) both;
+    mix-blend-mode: normal;
+}
+
+@keyframes fade-document-out {
+    from { opacity: 1; }
+    to { opacity: 0; }
+}
+
+@keyframes fade-document-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
